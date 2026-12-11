@@ -1,0 +1,26 @@
+{
+  "name": "rejection-tracker-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "test": "node --test workflow.test.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.0",
+    "mongoose": "^9.13.4"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.0.0"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    }
+  }
+}
