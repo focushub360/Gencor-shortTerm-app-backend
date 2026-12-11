@@ -33,6 +33,23 @@ test('employee-to-admin reporting workflow', { timeout: 240000 }, async t => {
   await once(server, 'listening');
   t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
   const base = 'http://127.0.0.1:' + server.address().port + '/api';
+  const frontendOrigin = 'https://frontend.example.test';
+  process.env.FRONTEND_ORIGINS = frontendOrigin;
+  t.after(() => { delete process.env.FRONTEND_ORIGINS; });
+  const preflight = await fetch(base + '/auth/login', { method: 'OPTIONS', headers: {
+    Origin: frontendOrigin, 'Access-Control-Request-Method': 'POST',
+    'Access-Control-Request-Headers': 'content-type',
+  } });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), frontendOrigin);
+  assert.match(preflight.headers.get('access-control-allow-headers'), /Content-Type/i);
+  const unlistedOrigin = await fetch(base + '/health', { headers: { Origin: 'https://unlisted.example.test' } });
+  assert.equal(unlistedOrigin.headers.get('access-control-allow-origin'), null);
+  const browserLogin = await fetch(base + '/auth/login', { method: 'POST', headers: {
+    Origin: frontendOrigin, 'Content-Type': 'application/json',
+  }, body: JSON.stringify({ email: adminEmail, password }) });
+  assert.equal(browserLogin.status, 200);
+  assert.equal(browserLogin.headers.get('access-control-allow-origin'), frontendOrigin);
   async function request(path, { token, body, method = body === undefined ? 'GET' : 'POST', status = 200 } = {}) {
     const response = await fetch(base + path, { method, headers: {
       ...(token ? { Authorization: 'Bearer ' + token } : {}),
